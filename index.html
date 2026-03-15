@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Distribution of Non-Performing Loans (%)</title>
+  <link rel="stylesheet" href="css/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sdg-logos">
+          <img src="UN-SDG-Title.png" alt="UN Sustainable Development Goals" class="sdg-logo sdg-title-logo">
+          <img src="SDG10.png" alt="SDG 10 – Reduced Inequalities" class="sdg-logo sdg-icon-logo">
+        </div>
+        <p class="eyebrow">Interactive Leaflet web map</p>
+        <h1>Global Distribution of Non-Performing Loans (%)</h1>
+        <p class="subtitle">Explore country-level NPL ratios with hover, click, year selection, and search.</p>
+      </div>
+
+      <section class="panel controls-panel">
+        <div class="control-block">
+          <div class="label-row">
+            <label for="yearSlider">Year</label>
+            <span id="yearLabel">2021</span>
+          </div>
+          <input id="yearSlider" type="range" min="2000" max="2024" step="1" value="2021">
+          <div class="year-ticks">
+            <span>2000</span>
+            <span>2024</span>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <label for="countrySearch">Search country</label>
+          <div class="search-row">
+            <input id="countrySearch" type="text" list="countryList" placeholder="Type a country name">
+            <datalist id="countryList"></datalist>
+            <button id="goToCountry" class="btn btn-primary" type="button">Go</button>
+          </div>
+        </div>
+
+        <div class="button-stack">
+          <button id="resetView" class="btn" type="button">Reset map view</button>
+          <button id="clearSelection" class="btn" type="button">Clear selection</button>
+        </div>
+
+        <div class="control-block">
+          <p class="mini-heading">Quick zoom</p>
+          <div class="chip-wrap" id="regionButtons">
+            <button class="chip active" data-region="world" type="button">World</button>
+            <button class="chip" data-region="africa" type="button">Africa</button>
+            <button class="chip" data-region="americas" type="button">Americas</button>
+            <button class="chip" data-region="asia" type="button">Asia</button>
+            <button class="chip" data-region="europe" type="button">Europe</button>
+            <button class="chip" data-region="oceania" type="button">Oceania</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title-row">
+          <h2>Global summary</h2>
+          <span class="badge" id="coverageBadge">0 countries with data</span>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Highest</span>
+            <strong id="statHighestValue">—</strong>
+            <span id="statHighestCountry">—</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Lowest</span>
+            <strong id="statLowestValue">—</strong>
+            <span id="statLowestCountry">—</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Average</span>
+            <strong id="statAverage">—</strong>
+            <span>Across countries with data</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">No data</span>
+            <strong id="statNoData">—</strong>
+            <span>Countries/territories</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title-row">
+          <h2>Filter by class</h2>
+          <button id="resetFilter" class="text-btn" type="button">Show all</button>
+        </div>
+        <div class="chip-wrap" id="classFilters"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Selected country</h2>
+        <div id="selectionEmpty" class="selection-empty">
+          Hover a country for a quick value. Click a country to pin details and view its full trend.
+        </div>
+        <div id="selectionDetails" class="selection-details hidden">
+          <div class="selection-header">
+            <div>
+              <h3 id="selectedName">—</h3>
+              <p id="selectedMeta">—</p>
+            </div>
+            <div class="selected-value-box">
+              <span class="selected-value-label">NPL in <span id="selectedYear">2021</span></span>
+              <strong id="selectedValue">—</strong>
+            </div>
+          </div>
+          <div class="selection-facts">
+            <div><span class="fact-label">Class</span><strong id="selectedClass">—</strong></div>
+            <div><span class="fact-label">Available years</span><strong id="selectedYearsCount">—</strong></div>
+            <div><span class="fact-label">Series min</span><strong id="selectedMin">—</strong></div>
+            <div><span class="fact-label">Series max</span><strong id="selectedMax">—</strong></div>
+          </div>
+          <div class="trend-card">
+            <div class="panel-title-row compact">
+              <h4>Trend, 2000–2024</h4>
+              <span id="trendNote">Values available</span>
+            </div>
+            <div id="trendChart" class="trend-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel help-panel">
+        <h2>How to use</h2>
+        <ul>
+          <li>Use the year slider to update the choropleth from 2000 to 2024.</li>
+          <li>Hover for a quick tooltip, then click a country to pin detailed information.</li>
+          <li>Search for a country or use quick zoom buttons to move across regions.</li>
+          <li>Filter by class to focus on specific NPL ranges. Grey indicates no data.</li>
+        </ul>
+      </section>
+
+      <footer class="sidebar-footer">
+        <p><strong>Data:</strong> UN SDG Global Database, indicator 10.5.1 — Non-performing loans to total gross loans
+          (%).</p>
+        <p><strong>Basemap:</strong> © OpenStreetMap contributors, © CARTO.</p>
+        <p class="credit">This map is created by Adil Khan for advance cartography course at Paris Lodron Universität
+          Salzburg, 2026.</p>
+      </footer>
+    </aside>
+
+    <main class="map-stage">
+      <div id="map"></div>
+    </main>
+  </div>
+
+  <script src="js/leaflet.js"></script>
+  <script src="data/world_npl.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
